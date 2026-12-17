@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "PixAI Prompt Builder",
+  "version": "1.0.0",
+  "description": "PixAIなどのAI画像生成用プロンプトをタブ画面で組み立て・管理する拡張機能",
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "PixAI Prompt Builderを開く"
+  }
+}
