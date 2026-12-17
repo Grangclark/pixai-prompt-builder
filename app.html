@@ -19,6 +19,16 @@
           <label for="positivePrompt">ポジティブプロンプト</label>
           <button id="clearPosBtn" class="btn-text">クリア</button>
         </div>
+
+        <!-- ▼ 追加：強調・重み付けツールバー ▼ -->
+        <div class="weight-toolbar">
+          <button id="weightUpBtn" class="btn-chip" title="選択中または直前のタグを +0.1 強調">▲ 強める (+0.1)</button>
+          <button id="weightDownBtn" class="btn-chip" title="選択中または直前のタグを -0.1 弱める">▼ 弱める (-0.1)</button>
+          <button id="wrapParenBtn" class="btn-chip" title="シンプルに () で囲む">( )</button>
+          <button id="unwrapBtn" class="btn-chip" title="カッコと数値を外して元のタグに戻す">解除</button>
+        </div>
+        <!-- ▲ 追加ここまで ▲ -->
+
         <textarea id="positivePrompt" rows="7" placeholder="右のボタンを押すとここに「tag, 」形式で追加されます"></textarea>
         <div class="action-row">
           <button id="copyPosBtn" class="btn primary">プロンプトをコピー</button>

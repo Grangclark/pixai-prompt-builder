@@ -333,3 +333,31 @@ textarea {
 .hidden {
   display: none !important;
 }
+
+/* 強調・重み付けツールバー */
+.weight-toolbar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-chip {
+  background-color: #24283b;
+  color: #c0caf5;
+  border: 1px solid #3b4261;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn-chip:hover {
+  background-color: #343b58;
+  border-color: #7aa2f7;
+  color: #fff;
+}
+
+.btn-chip:active {
+  transform: scale(0.96);
+}

@@ -1,4 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // 重み付け（強調・弱化）構文
+  const weightUpBtn = document.getElementById('weightUpBtn');
+  const weightDownBtn = document.getElementById('weightDownBtn');
+  const wrapParenBtn = document.getElementById('wrapParenBtn');
+  const unwrapBtn = document.getElementById('unwrapBtn');
+
   // 初期データ（初回起動時のみセット）
   const DEFAULT_TAGS = [
     { id: '1', value: 'masterpiece', label: '傑作', category: '品質', fav: true },
@@ -74,6 +80,110 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     positivePrompt.focus();
   };
+
+// 対象範囲（選択範囲、または未選択なら末尾のタグ）を取得する
+  const getTargetRange = (textarea) => {
+    let start = textarea.selectionStart;
+    let end = textarea.selectionEnd;
+    const text = textarea.value;
+
+    // テキストが選択されている場合はそのまま返す
+    if (start !== end) {
+      return { start, end };
+    }
+
+    // 未選択の場合は、テキスト末尾（またはカーソル直前）のカンマ区切り1タグを自動選択
+    let cursor = start;
+    // もし末尾に空白やカンマしかなければ、その直前まで戻る
+    while (cursor > 0 && (text[cursor - 1] === ' ' || text[cursor - 1] === ',')) {
+      cursor--;
+    }
+    const tagEnd = cursor;
+    const lastComma = text.lastIndexOf(',', cursor - 1);
+    let tagStart = lastComma === -1 ? 0 : lastComma + 1;
+
+    // 先頭の空白をスキップ
+    while (tagStart < tagEnd && text[tagStart] === ' ') {
+      tagStart++;
+    }
+
+    return { start: tagStart, end: tagEnd };
+  };
+
+  // 重みを調整する関数 (delta: +0.1 または -0.1)
+  const adjustWeight = (delta) => {
+    const { start, end } = getTargetRange(positivePrompt);
+    const selected = positivePrompt.value.slice(start, end).trim();
+
+    if (!selected) {
+      showToast('強調するタグを選択するか、タグを入力してください');
+      return;
+    }
+
+    // すでに (tag:1.2) の形式かどうかチェック
+    const weightRegex = /^\((.+):([0-9]+(?:\.[0-9]+)?)\)$/;
+    const match = selected.match(weightRegex);
+
+    let newText = '';
+    if (match) {
+      const innerTag = match[1].trim();
+      const currentWeight = parseFloat(match[2]);
+      const nextWeight = Math.round((currentWeight + delta) * 10) / 10;
+
+      // 1.0 になったらカッコを外してシンプルに戻す
+      if (nextWeight === 1.0) {
+        newText = innerTag;
+      } else {
+        newText = `(${innerTag}:${Math.max(0.1, nextWeight).toFixed(1)})`;
+      }
+    } else {
+      // 通常のタグから初めてボタンを押した場合
+      const initialWeight = delta > 0 ? 1.1 : 0.9;
+      // すでに単純な (tag) で囲まれていたら中身だけ取り出す
+      const plainParenMatch = selected.match(/^\((.+)\)$/);
+      const baseTag = plainParenMatch ? plainParenMatch[1].trim() : selected;
+      newText = `(${baseTag}:${initialWeight.toFixed(1)})`;
+    }
+
+    // 置換して選択状態を維持（連続クリックできるようにする）
+    positivePrompt.setRangeText(newText, start, end, 'select');
+    positivePrompt.focus();
+  };
+
+  // シンプルな ( ) で囲む
+  const wrapWithParens = () => {
+    const { start, end } = getTargetRange(positivePrompt);
+    const selected = positivePrompt.value.slice(start, end).trim();
+    if (!selected) return;
+
+    const newText = `(${selected})`;
+    positivePrompt.setRangeText(newText, start, end, 'select');
+    positivePrompt.focus();
+  };
+
+  // カッコ・数値を外す
+  const unwrapWeight = () => {
+    const { start, end } = getTargetRange(positivePrompt);
+    const selected = positivePrompt.value.slice(start, end).trim();
+    if (!selected) return;
+
+    let newText = selected;
+    const weightMatch = selected.match(/^\((.+):[0-9]+(?:\.[0-9]+)?\)$/);
+    if (weightMatch) {
+      newText = weightMatch[1].trim();
+    } else if (selected.startsWith('(') && selected.endsWith(')')) {
+      newText = selected.slice(1, -1).trim();
+    }
+
+    positivePrompt.setRangeText(newText, start, end, 'select');
+    positivePrompt.focus();
+  };
+
+  // イベント登録
+  weightUpBtn.addEventListener('click', () => adjustWeight(0.1));
+  weightDownBtn.addEventListener('click', () => adjustWeight(-0.1));
+  wrapParenBtn.addEventListener('click', wrapWithParens);
+  unwrapBtn.addEventListener('click', unwrapWeight);
 
   // カテゴリタブ描画
   const renderCategoryTabs = () => {
