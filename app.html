@@ -12,6 +12,13 @@
     <aside class="left-pane">
       <header class="app-header">
         <h1>PixAI Prompt Builder</h1>
+        <!-- ▼ 追加：バックアップ操作ボタン ▼ -->
+        <div class="backup-actions">
+          <button id="exportBtn" class="btn-chip" title="タグとプリセットをJSONで保存">↓ バックアップ</button>
+          <button id="importBtn" class="btn-chip" title="JSONファイルから復元">↑ 復元</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+        </div>
+        <!-- ▲ 追加ここまで ▲ -->
       </header>
 
       <div class="editor-box">

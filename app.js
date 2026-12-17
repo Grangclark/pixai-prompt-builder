@@ -5,6 +5,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const wrapParenBtn = document.getElementById('wrapParenBtn');
   const unwrapBtn = document.getElementById('unwrapBtn');
 
+  const exportBtn = document.getElementById('exportBtn');
+  const importBtn = document.getElementById('importBtn');
+  const importFileInput = document.getElementById('importFileInput');
+
   // 初期データ（初回起動時のみセット）
   const DEFAULT_TAGS = [
     { id: '1', value: 'masterpiece', label: '傑作', category: '品質', fav: true },
@@ -352,6 +356,86 @@ document.addEventListener('DOMContentLoaded', () => {
     newTagLabel.value = '';
     renderTags();
     showToast(`「${value}」を追加しました`);
+  });
+
+  // ▼ エクスポート（JSONダウンロード）
+  exportBtn.addEventListener('click', () => {
+    const backupData = {
+      app: 'PixAI Prompt Builder',
+      version: '1.0',
+      exportedAt: new Date().toISOString(),
+      tags,
+      presets
+    };
+
+    const json = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    // ファイル名に日付を入れる (例: pixai-backup-2026-12-17.json)
+    const today = new Date().toISOString().slice(0, 10);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pixai-backup-${today}.json`;
+    a.click();
+
+    URL.revokeObjectURL(url);
+    showToast('バックアップファイルを保存しました！');
+  });
+
+  // ▼ インポート（ボタンクリックでファイル選択を開く）
+  importBtn.addEventListener('click', () => {
+    importFileInput.value = ''; // 同じファイルを再選択できるようにリセット
+    importFileInput.click();
+  });
+
+  importFileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const data = JSON.parse(event.target.result);
+
+        // 最低限のデータ形式チェック
+        if (!Array.isArray(data.tags) || !Array.isArray(data.presets)) {
+          showToast('エラー：このアプリのバックアップ形式ではありません');
+          return;
+        }
+
+        const shouldOverwrite = confirm(
+          `読み込み成功（タグ: ${data.tags.length}件 / プリセット: ${data.presets.length}件）\n\n` +
+          `「OK」：今のデータをすべて上書きして復元\n` +
+          `「キャンセル」：今のデータに追加（重複IDはスキップ）`
+        );
+
+        if (shouldOverwrite) {
+          tags = data.tags;
+          presets = data.presets;
+        } else {
+          // 既存データにないIDのものだけを追加
+          const existingTagIds = new Set(tags.map((t) => t.id));
+          data.tags.forEach((t) => {
+            if (!existingTagIds.has(t.id)) tags.push(t);
+          });
+
+          const existingPresetIds = new Set(presets.map((p) => p.id));
+          data.presets.forEach((p) => {
+            if (!existingPresetIds.has(p.id)) presets.push(p);
+          });
+        }
+
+        saveData();
+        renderTags();
+        renderPresets();
+        showToast('データの復元が完了しました！');
+      } catch (err) {
+        console.error(err);
+        showToast('JSONファイルの読み込みに失敗しました');
+      }
+    };
+    reader.readAsText(file);
   });
 
   // イベント：プリセット保存
