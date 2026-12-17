@@ -9,6 +9,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const importBtn = document.getElementById('importBtn');
   const importFileInput = document.getElementById('importFileInput');
 
+  const openBulkModalBtn = document.getElementById('openBulkModalBtn');
+  const bulkModal = document.getElementById('bulkModal');
+  const closeBulkModalBtn = document.getElementById('closeBulkModalBtn');
+  const cancelBulkBtn = document.getElementById('cancelBulkBtn');
+  const bulkPromptInput = document.getElementById('bulkPromptInput');
+  const stripWeightsCheckbox = document.getElementById('stripWeightsCheckbox');
+  const parseBulkBtn = document.getElementById('parseBulkBtn');
+  const bulkPreviewArea = document.getElementById('bulkPreviewArea');
+  const bulkSummaryText = document.getElementById('bulkSummaryText');
+  const bulkCheckAllBtn = document.getElementById('bulkCheckAllBtn');
+  const bulkUncheckAllBtn = document.getElementById('bulkUncheckAllBtn');
+  const bulkTagList = document.getElementById('bulkTagList');
+  const registerBulkBtn = document.getElementById('registerBulkBtn');
+
   // 初期データ（初回起動時のみセット）
   const DEFAULT_TAGS = [
     { id: '1', value: 'masterpiece', label: '傑作', category: '品質', fav: true },
@@ -436,6 +450,230 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
     reader.readAsText(file);
+  });
+
+  // ▼ 登録用カテゴリ一覧（タブ用の「すべて」「★よく使う」を除く）
+  const TAG_CATEGORIES = ['品質', '人物・表情', '髪・目', '服装', '構図・ポーズ', '背景・光', 'その他'];
+
+  // 簡易キーワードによるカテゴリ自動判定
+  const guessCategory = (tagText) => {
+    const t = tagText.toLowerCase();
+    if (/(masterpiece|best quality|highres|ultra detailed|absurdres|8k|4k|sharp focus|intricate|quality)/.test(t)) {
+      return '品質';
+    }
+    if (/(hair|bangs|twintails|ponytail|braid|bob|eyes|iris|pupil|eyelashes|heterochromia)/.test(t)) {
+      return '髪・目';
+    }
+    if (/(girl|boy|solo|face|smile|blush|grin|frown|cry|tears|angry|surprised|looking|mouth|lips|ears|cat ears|elf)/.test(t)) {
+      return '人物・表情';
+    }
+    if (/(dress|uniform|shirt|skirt|jacket|coat|sweater|hoodie|jeans|shorts|socks|stockings|shoes|boots|ribbon|hat|glasses|bikini|swimsuit|kimono|armor|gloves)/.test(t)) {
+      return '服装';
+    }
+    if (/(upper body|full body|cowboy shot|close-up|portrait|from above|from below|from behind|sitting|standing|lying|walking|running|jumping|pose|arms|hands|holding)/.test(t)) {
+      return '構図・ポーズ';
+    }
+    if (/(background|sky|cloud|sun|moon|star|night|sunset|sunrise|rain|snow|city|street|room|indoors|outdoors|forest|beach|ocean|flower|lighting|shadow|depth of field|bokeh|cinematic|glow)/.test(t)) {
+      return '背景・光';
+    }
+    return 'その他';
+  };
+
+  // 重み付けカッコを外すヘルパー
+  const stripTagWeight = (raw) => {
+    let s = raw.trim();
+    // (tag:1.2) 形式
+    const weightMatch = s.match(/^\((.+):[0-9]+(?:\.[0-9]+)?\)$/);
+    if (weightMatch) {
+      s = weightMatch[1].trim();
+    }
+    // 単純な (((tag))) や [[tag]] などを外す
+    while (
+      (s.startsWith('(') && s.endsWith(')')) ||
+      (s.startsWith('[') && s.endsWith(']')) ||
+      (s.startsWith('{') && s.endsWith('}'))
+    ) {
+      s = s.slice(1, -1).trim();
+    }
+    return s;
+  };
+
+  // 分解結果の保持用配列
+  let parsedBulkItems = [];
+
+  const updateRegisterBtnState = () => {
+    const count = parsedBulkItems.filter((item) => item.checked).length;
+    registerBulkBtn.disabled = count === 0;
+    registerBulkBtn.textContent = count > 0
+      ? `選択した ${count} 件を一括登録`
+      : '選択したタグを一括登録';
+  };
+
+  const openBulkModal = () => {
+    bulkModal.classList.remove('hidden');
+    bulkPromptInput.focus();
+  };
+
+  const closeBulkModal = () => {
+    bulkModal.classList.add('hidden');
+  };
+
+  const renderBulkList = () => {
+    bulkTagList.innerHTML = '';
+    const dupCount = parsedBulkItems.filter((i) => i.isDup).length;
+    const newCount = parsedBulkItems.length - dupCount;
+    bulkSummaryText.textContent = `合計 ${parsedBulkItems.length} 件（新規: ${newCount} 件 / 登録済み: ${dupCount} 件）`;
+
+    parsedBulkItems.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = `bulk-tag-row ${item.isDup ? 'is-dup' : ''}`;
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = item.checked;
+      checkbox.addEventListener('change', () => {
+        item.checked = checkbox.checked;
+        updateRegisterBtnState();
+      });
+
+      const valSpan = document.createElement('span');
+      valSpan.className = 'bulk-tag-value';
+      valSpan.textContent = item.value;
+
+      row.appendChild(checkbox);
+      row.appendChild(valSpan);
+
+      if (item.isDup) {
+        const badge = document.createElement('span');
+        badge.className = 'bulk-dup-badge';
+        badge.textContent = '登録済み';
+        row.appendChild(badge);
+      }
+
+      const labelInput = document.createElement('input');
+      labelInput.type = 'text';
+      labelInput.placeholder = '日本語メモ（任意）';
+      labelInput.value = item.label;
+      labelInput.addEventListener('input', () => {
+        item.label = labelInput.value;
+      });
+
+      const catSelect = document.createElement('select');
+      TAG_CATEGORIES.forEach((cat) => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        if (cat === item.category) opt.selected = true;
+        catSelect.appendChild(opt);
+      });
+      catSelect.addEventListener('change', () => {
+        item.category = catSelect.value;
+      });
+
+      row.appendChild(labelInput);
+      row.appendChild(catSelect);
+      bulkTagList.appendChild(row);
+    });
+
+    updateRegisterBtnState();
+  };
+
+  // イベント：分解ボタン
+  parseBulkBtn.addEventListener('click', () => {
+    const rawText = bulkPromptInput.value;
+    if (!rawText.trim()) {
+      showToast('プロンプトを貼り付けてください');
+      return;
+    }
+
+    const shouldStrip = stripWeightsCheckbox.checked;
+    const existingSet = new Set(tags.map((t) => t.value.toLowerCase()));
+    const seenInBatch = new Set();
+
+    // カンマまたは改行で分割
+    const tokens = rawText.split(/[,\n\r]+/);
+    parsedBulkItems = [];
+
+    tokens.forEach((token) => {
+      let cleaned = token.trim();
+      if (!cleaned) return;
+      if (shouldStrip) {
+        cleaned = stripTagWeight(cleaned);
+      }
+      cleaned = cleaned.trim();
+      if (!cleaned) return;
+
+      const lower = cleaned.toLowerCase();
+      // 同じ貼り付け文の中の重複を省く
+      if (seenInBatch.has(lower)) return;
+      seenInBatch.add(lower);
+
+      const isDup = existingSet.has(lower);
+      parsedBulkItems.push({
+        value: cleaned,
+        label: '',
+        category: guessCategory(cleaned),
+        isDup,
+        checked: !isDup
+      });
+    });
+
+    if (parsedBulkItems.length === 0) {
+      showToast('取り込めるタグが見つかりませんでした');
+      return;
+    }
+
+    bulkPreviewArea.classList.remove('hidden');
+    renderBulkList();
+  });
+
+  // 全選択・全解除
+  bulkCheckAllBtn.addEventListener('click', () => {
+    parsedBulkItems.forEach((item) => {
+      item.checked = !item.isDup;
+    });
+    renderBulkList();
+  });
+
+  bulkUncheckAllBtn.addEventListener('click', () => {
+    parsedBulkItems.forEach((item) => {
+      item.checked = false;
+    });
+    renderBulkList();
+  });
+
+  // 一括登録実行
+  registerBulkBtn.addEventListener('click', () => {
+    const toAdd = parsedBulkItems.filter((item) => item.checked);
+    if (toAdd.length === 0) return;
+
+    toAdd.forEach((item) => {
+      tags.push({
+        id: crypto.randomUUID(),
+        value: item.value,
+        label: item.label.trim(),
+        category: item.category,
+        fav: false
+      });
+    });
+
+    saveData();
+    renderTags();
+    showToast(`${toAdd.length} 件のタグを一括登録しました！`);
+
+    // リセットして閉じる
+    bulkPromptInput.value = '';
+    parsedBulkItems = [];
+    bulkPreviewArea.classList.add('hidden');
+    closeBulkModal();
+  });
+
+  // モーダル開閉イベント
+  openBulkModalBtn.addEventListener('click', openBulkModal);
+  closeBulkModalBtn.addEventListener('click', closeBulkModal);
+  cancelBulkBtn.addEventListener('click', closeBulkModal);
+  bulkModal.addEventListener('click', (e) => {
+    if (e.target === bulkModal) closeBulkModal();
   });
 
   // イベント：プリセット保存

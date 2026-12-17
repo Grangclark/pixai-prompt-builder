@@ -373,3 +373,144 @@ textarea {
 .btn-chip:active {
   transform: scale(0.96);
 }
+
+/* モーダル */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+  padding: 20px;
+}
+
+.modal-content {
+  background-color: #1a1d26;
+  border: 1px solid #343b58;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 780px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid #2b3040;
+}
+
+.modal-header h2 {
+  font-size: 16px;
+  color: #7aa2f7;
+}
+
+.modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid #2b3040;
+}
+
+.bulk-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #c0caf5;
+  cursor: pointer;
+}
+
+.bulk-preview-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.bulk-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #a9b1d6;
+}
+
+.bulk-select-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.bulk-tag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.bulk-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #24283b;
+  border: 1px solid #343b58;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.bulk-tag-row.is-dup {
+  opacity: 0.55;
+  background-color: #1f2335;
+}
+
+.bulk-tag-value {
+  flex: 1.2;
+  font-weight: 500;
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.bulk-dup-badge {
+  font-size: 11px;
+  background-color: #3b4261;
+  color: #a9b1d6;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.bulk-tag-row input[type="text"] {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.bulk-tag-row select {
+  padding: 4px 6px;
+  font-size: 12px;
+}

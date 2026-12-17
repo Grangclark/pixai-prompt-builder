@@ -80,6 +80,8 @@
           <option value="その他">その他</option>
         </select>
         <button id="addTagBtn" class="btn primary">＋ ボタン追加</button>
+        <!-- ▼ 追加：一括登録モーダルを開くボタン ▼ -->
+        <button id="openBulkModalBtn" class="btn secondary">📋 長文から一括登録</button>
       </section>
 
       <!-- 検索 & カテゴリタブ -->
@@ -92,6 +94,45 @@
       <section id="tagGrid" class="tag-grid"></section>
     </main>
   </div>
+
+  <!-- ▼ 追加：長文プロンプト分解＆一括登録モーダル ▼ -->
+  <div id="bulkModal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>長文プロンプトから一括登録</h2>
+        <button id="closeBulkModalBtn" class="icon-btn" title="閉じる">×</button>
+      </div>
+
+      <div class="modal-body">
+        <textarea id="bulkPromptInput" rows="4" placeholder="ここにPixAIなどの長文プロンプトをそのまま貼り付けてください...&#10;例：masterpiece, best quality, (1girl:1.2), long hair, blue eyes, school uniform, smile"></textarea>
+
+        <div class="bulk-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="stripWeightsCheckbox" checked>
+            重み付けカッコ <code>(tag:1.2)</code> を外して登録する
+          </label>
+          <button id="parseBulkBtn" class="btn primary" style="flex: none;">分解する</button>
+        </div>
+
+        <div id="bulkPreviewArea" class="bulk-preview-area hidden">
+          <div class="bulk-preview-header">
+            <span id="bulkSummaryText"></span>
+            <div class="bulk-select-actions">
+              <button id="bulkCheckAllBtn" class="btn-chip">未登録を全選択</button>
+              <button id="bulkUncheckAllBtn" class="btn-chip">全解除</button>
+            </div>
+          </div>
+          <div id="bulkTagList" class="bulk-tag-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancelBulkBtn" class="btn secondary" style="flex: none;">キャンセル</button>
+        <button id="registerBulkBtn" class="btn primary" style="flex: none;" disabled>選択したタグを一括登録</button>
+      </div>
+    </div>
+  </div>
+  <!-- ▲ 追加ここまで ▲ -->
 
   <div id="toast" class="toast hidden"></div>
   <script src="app.js"></script>
