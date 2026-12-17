@@ -324,8 +324,15 @@ textarea {
 .tag-chip-controls {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   border-left: 1px solid #343b58;
-  padding: 2px;
+  padding: 2px 3px;
+  gap: 1px;
+}
+
+.tag-chip-controls .icon-btn {
+  font-size: 12px;
+  line-height: 1.2;
 }
 
 /* トースト */

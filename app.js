@@ -23,6 +23,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const bulkTagList = document.getElementById('bulkTagList');
   const registerBulkBtn = document.getElementById('registerBulkBtn');
 
+  const editTagModal = document.getElementById('editTagModal');
+  const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const editTagId = document.getElementById('editTagId');
+  const editTagValue = document.getElementById('editTagValue');
+  const editTagLabel = document.getElementById('editTagLabel');
+  const editTagCategory = document.getElementById('editTagCategory');
+  const saveEditTagBtn = document.getElementById('saveEditTagBtn');
+
   // 初期データ（初回起動時のみセット）
   const DEFAULT_TAGS = [
     { id: '1', value: 'masterpiece', label: '傑作', category: '品質', fav: true },
@@ -277,6 +286,15 @@ document.addEventListener('DOMContentLoaded', () => {
         renderTags();
       });
 
+      // 編集ボタン
+      const editBtn = document.createElement('button');
+      editBtn.className = 'icon-btn';
+      editBtn.textContent = '✎';
+      editBtn.title = 'このタグを編集';
+      editBtn.addEventListener('click', () => {
+        openEditModal(tag);
+      });
+
       // タグ削除
       const delBtn = document.createElement('button');
       delBtn.className = 'icon-btn delete';
@@ -291,6 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       controls.appendChild(favBtn);
+      controls.appendChild(editBtn);
       controls.appendChild(delBtn);
 
       chip.appendChild(mainBtn);
@@ -674,6 +693,59 @@ document.addEventListener('DOMContentLoaded', () => {
   cancelBulkBtn.addEventListener('click', closeBulkModal);
   bulkModal.addEventListener('click', (e) => {
     if (e.target === bulkModal) closeBulkModal();
+  });
+
+  // ▼ タグ編集モーダルの制御
+  const openEditModal = (tag) => {
+    editTagId.value = tag.id;
+    editTagValue.value = tag.value;
+    editTagLabel.value = tag.label || '';
+    editTagCategory.value = tag.category || 'その他';
+    editTagModal.classList.remove('hidden');
+    editTagLabel.focus(); // 日本語メモを書き足すことが多いのでここにフォーカス
+  };
+
+  const closeEditModal = () => {
+    editTagModal.classList.add('hidden');
+  };
+
+  saveEditTagBtn.addEventListener('click', () => {
+    const id = editTagId.value;
+    const newValue = editTagValue.value.trim().replace(/,+$/, '');
+    const newLabel = editTagLabel.value.trim();
+    const newCategory = editTagCategory.value;
+
+    if (!newValue) {
+      showToast('英語タグは空にできません');
+      return;
+    }
+
+    const target = tags.find((t) => t.id === id);
+    if (!target) return;
+
+    target.value = newValue;
+    target.label = newLabel;
+    target.category = newCategory;
+
+    saveData();
+    renderTags();
+    closeEditModal();
+    showToast(`「${newValue}」を更新しました`);
+  });
+
+  // モーダル内でEnterキーを押しても保存できるようにする
+  [editTagValue, editTagLabel].forEach((input) => {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        saveEditTagBtn.click();
+      }
+    });
+  });
+
+  closeEditModalBtn.addEventListener('click', closeEditModal);
+  cancelEditBtn.addEventListener('click', closeEditModal);
+  editTagModal.addEventListener('click', (e) => {
+    if (e.target === editTagModal) closeEditModal();
   });
 
   // イベント：プリセット保存
