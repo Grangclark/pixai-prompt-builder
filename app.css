@@ -549,3 +549,12 @@ textarea {
 .clear-search-btn:hover {
   color: #e4e6eb;
 }
+
+.icon-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.icon-btn:disabled:hover {
+  color: #787c99;
+}

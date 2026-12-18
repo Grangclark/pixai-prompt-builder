@@ -362,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    presets.forEach((p) => {
+    presets.forEach((p, index) => {
       const item = document.createElement('div');
       item.className = 'preset-item';
 
@@ -382,7 +382,33 @@ document.addEventListener('DOMContentLoaded', () => {
       const actions = document.createElement('div');
       actions.className = 'preset-actions';
 
-      // 上書き読み込みボタン（以前の挙動も残しておく）
+      // ▼ 追加：上へ移動ボタン
+      const upBtn = document.createElement('button');
+      upBtn.className = 'icon-btn';
+      upBtn.textContent = '↑';
+      upBtn.title = 'ひとつ上へ移動';
+      upBtn.disabled = index === 0;
+      upBtn.addEventListener('click', () => {
+        if (index === 0) return;
+        [presets[index - 1], presets[index]] = [presets[index], presets[index - 1]];
+        saveData();
+        renderPresets();
+      });
+
+      // ▼ 追加：下へ移動ボタン
+      const downBtn = document.createElement('button');
+      downBtn.className = 'icon-btn';
+      downBtn.textContent = '↓';
+      downBtn.title = 'ひとつ下へ移動';
+      downBtn.disabled = index === presets.length - 1;
+      downBtn.addEventListener('click', () => {
+        if (index === presets.length - 1) return;
+        [presets[index + 1], presets[index]] = [presets[index], presets[index + 1]];
+        saveData();
+        renderPresets();
+      });
+
+      // 上書き読み込みボタン
       const replaceBtn = document.createElement('button');
       replaceBtn.className = 'icon-btn';
       replaceBtn.textContent = '⇄';
@@ -402,6 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
         openEditPresetModal(p);
       });
 
+      // 削除ボタン
       const delBtn = document.createElement('button');
       delBtn.className = 'icon-btn delete';
       delBtn.textContent = '×';
@@ -414,9 +441,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
       actions.appendChild(replaceBtn);
       actions.appendChild(editBtn);
       actions.appendChild(delBtn);
+
       item.appendChild(name);
       item.appendChild(actions);
       presetList.appendChild(item);
