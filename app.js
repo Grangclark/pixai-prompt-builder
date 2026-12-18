@@ -442,10 +442,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const url = URL.createObjectURL(blob);
 
     // ファイル名に日付を入れる (例: pixai-backup-2026-12-17.json)
-    const today = new Date().toISOString().slice(0, 10);
+// ファイル名に日付と時間を入れる (例: pixai-backup-2026-12-18_20-17-30.json)
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const timestamp =
+      `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_` +
+      `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pixai-backup-${today}.json`;
+    a.download = `pixai-backup-${timestamp}.json`;
     a.click();
 
     URL.revokeObjectURL(url);
