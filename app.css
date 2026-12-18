@@ -521,3 +521,31 @@ textarea {
   padding: 4px 6px;
   font-size: 12px;
 }
+
+/* 検索ボックスとクリア(×)ボタン */
+.search-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.search-box #tagSearchInput {
+  width: 220px;
+  padding-right: 28px; /* ×ボタンと文字が重ならないように余白を確保 */
+}
+
+.clear-search-btn {
+  position: absolute;
+  right: 6px;
+  background: none;
+  border: none;
+  color: #787c99;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.clear-search-btn:hover {
+  color: #e4e6eb;
+}

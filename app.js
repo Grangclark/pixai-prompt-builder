@@ -32,6 +32,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const editTagCategory = document.getElementById('editTagCategory');
   const saveEditTagBtn = document.getElementById('saveEditTagBtn');
 
+  const clearSearchBtn = document.getElementById('clearSearchBtn');
+
   // 初期データ（初回起動時のみセット）
   const DEFAULT_TAGS = [
     { id: '1', value: 'masterpiece', label: '傑作', category: '品質', fav: true },
@@ -828,7 +830,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   clearPosBtn.addEventListener('click', () => (positivePrompt.value = ''));
   clearNegBtn.addEventListener('click', () => (negativePrompt.value = ''));
-  tagSearchInput.addEventListener('input', renderTags);
+  // 検索入力時に×ボタンの表示・非表示を切り替えつつ絞り込み
+  tagSearchInput.addEventListener('input', () => {
+    clearSearchBtn.classList.toggle('hidden', tagSearchInput.value.length === 0);
+    renderTags();
+  });
+
+  // ×ボタンで検索文字をクリアして再描画
+  clearSearchBtn.addEventListener('click', () => {
+    tagSearchInput.value = '';
+    clearSearchBtn.classList.add('hidden');
+    renderTags();
+    tagSearchInput.focus();
+  });
 
   // 初期読み込み
   chrome.storage.local.get(['tags', 'presets'], (res) => {

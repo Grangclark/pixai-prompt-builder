@@ -87,7 +87,12 @@
       <!-- 検索 & カテゴリタブ -->
       <div class="filter-bar">
         <div id="categoryTabs" class="category-tabs"></div>
-        <input type="text" id="tagSearchInput" placeholder="タグを検索...">
+        <!-- ▼ 変更：検索バーとクリア(×)ボタンをセットにする ▼ -->
+        <div class="search-box">
+          <input type="text" id="tagSearchInput" placeholder="タグを検索...">
+          <button id="clearSearchBtn" class="clear-search-btn hidden" title="検索をクリア">×</button>
+        </div>
+        <!-- ▲ 変更ここまで ▲ -->
       </div>
 
       <!-- タグボタン一覧 -->
