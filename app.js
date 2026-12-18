@@ -108,7 +108,28 @@ document.addEventListener('DOMContentLoaded', () => {
     positivePrompt.focus();
   };
 
-// 対象範囲（選択範囲、または未選択なら末尾のタグ）を取得する
+  // テキストエリアの末尾にプロンプトを合算（追記）するヘルパー
+  const appendPromptText = (textarea, textToAdd) => {
+    const cleanAdd = (textToAdd || '').trim().replace(/^,+/, '').trim();
+    if (!cleanAdd) return;
+
+    let current = textarea.value.trim();
+    if (current.length === 0) {
+      textarea.value = cleanAdd;
+    } else {
+      if (!current.endsWith(',')) {
+        current += ',';
+      }
+      textarea.value = `${current} ${cleanAdd}`;
+    }
+
+    // 末尾にカンマ＋スペースがなければ揃える
+    if (!textarea.value.trimEnd().endsWith(',')) {
+      textarea.value = `${textarea.value.trimEnd()}, `;
+    }
+  };
+
+  // 対象範囲（選択範囲、または未選択なら末尾のタグ）を取得する
   const getTargetRange = (textarea) => {
     let start = textarea.selectionStart;
     let end = textarea.selectionEnd;
@@ -337,15 +358,29 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = document.createElement('div');
       name.className = 'preset-name';
       name.textContent = p.name;
-      name.title = 'クリックでプロンプト欄に読み込み';
+      name.title = 'クリックで現在のプロンプトに追記（合算）';
       name.addEventListener('click', () => {
-        positivePrompt.value = p.positive;
-        negativePrompt.value = p.negative || '';
-        showToast(`プリセット「${p.name}」を読み込みました`);
+        appendPromptText(positivePrompt, p.positive);
+        if (p.negative) {
+          appendPromptText(negativePrompt, p.negative);
+        }
+        positivePrompt.focus();
+        showToast(`プリセット「${p.name}」を追記しました`);
       });
 
       const actions = document.createElement('div');
       actions.className = 'preset-actions';
+
+      // 上書き読み込みボタン（以前の挙動も残しておく）
+      const replaceBtn = document.createElement('button');
+      replaceBtn.className = 'icon-btn';
+      replaceBtn.textContent = '⇄';
+      replaceBtn.title = '現在の内容を消して上書き読み込み';
+      replaceBtn.addEventListener('click', () => {
+        positivePrompt.value = p.positive;
+        negativePrompt.value = p.negative || '';
+        showToast(`プリセット「${p.name}」で上書きしました`);
+      });
 
       const delBtn = document.createElement('button');
       delBtn.className = 'icon-btn delete';
@@ -359,6 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
+      actions.appendChild(replaceBtn);
       actions.appendChild(delBtn);
       item.appendChild(name);
       item.appendChild(actions);
