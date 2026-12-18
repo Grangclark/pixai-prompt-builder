@@ -59,7 +59,10 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: '12', value: 'cinematic lighting', label: '映画風の光', category: '背景・光', fav: false }
   ];
 
-  const CATEGORIES = ['すべて', '★よく使う', '品質', '人物・表情', '髪・目', '服装', '構図・ポーズ', '背景・光', 'その他'];
+  const CATEGORIES = [
+    'すべて', '★よく使う', '品質', '人物・表情', '髪・目', '服装',
+    '構図', 'ポーズ', '背景・光', '道具', 'モーション', 'シーン', 'その他'
+  ];
 
   let tags = [];
   let presets = [];
@@ -565,7 +568,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ▼ 登録用カテゴリ一覧（タブ用の「すべて」「★よく使う」を除く）
-  const TAG_CATEGORIES = ['品質', '人物・表情', '髪・目', '服装', '構図・ポーズ', '背景・光', 'その他'];
+  const TAG_CATEGORIES = [
+    '品質', '人物・表情', '髪・目', '服装',
+    '構図', 'ポーズ', '背景・光', '道具', 'モーション', 'シーン', 'その他'
+  ];
 
   // 簡易キーワードによるカテゴリ自動判定
   const guessCategory = (tagText) => {
@@ -582,10 +588,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (/(dress|uniform|shirt|skirt|jacket|coat|sweater|hoodie|jeans|shorts|socks|stockings|shoes|boots|ribbon|hat|glasses|bikini|swimsuit|kimono|armor|gloves)/.test(t)) {
       return '服装';
     }
-    if (/(upper body|full body|cowboy shot|close-up|portrait|from above|from below|from behind|sitting|standing|lying|walking|running|jumping|pose|arms|hands|holding)/.test(t)) {
-      return '構図・ポーズ';
+    if (/(upper body|full body|cowboy shot|close-up|portrait|from above|from below|from behind|wide shot|dutch angle|bird's-eye|fisheye|pov)/.test(t)) {
+      return '構図';
     }
-    if (/(background|sky|cloud|sun|moon|star|night|sunset|sunrise|rain|snow|city|street|room|indoors|outdoors|forest|beach|ocean|flower|lighting|shadow|depth of field|bokeh|cinematic|glow)/.test(t)) {
+    if (/(sitting|standing|lying|kneeling|squatting|leaning|arms up|crossed arms|hands on hips|hand on own|pose|v sign|peace sign)/.test(t)) {
+      return 'ポーズ';
+    }
+    if (/(walking|running|jumping|flying|dancing|fighting|falling|eating|drinking|reading|writing|singing|sleeping|swimming|motion|dynamic)/.test(t)) {
+      return 'モーション';
+    }
+    if (/(sword|gun|weapon|book|cup|umbrella|bag|phone|smartphone|camera|instrument|guitar|wand|staff|shield|holding|flower|bouquet)/.test(t)) {
+      return '道具';
+    }
+    if (/(classroom|cafe|restaurant|bedroom|kitchen|library|shrine|temple|park|school|festival|battlefield|fantasy|cyberpunk|sci-fi|date|party)/.test(t)) {
+      return 'シーン';
+    }
+    if (/(background|sky|cloud|sun|moon|star|night|sunset|sunrise|rain|snow|city|street|room|indoors|outdoors|forest|beach|ocean|lighting|shadow|depth of field|bokeh|cinematic|glow)/.test(t)) {
       return '背景・光';
     }
     return 'その他';
@@ -948,7 +966,17 @@ document.addEventListener('DOMContentLoaded', () => {
   chrome.storage.local.get(['tags', 'presets'], (res) => {
     tags = res.tags && res.tags.length > 0 ? res.tags : DEFAULT_TAGS;
     presets = res.presets || [];
-    if (!res.tags) saveData();
+
+    // 旧カテゴリ「構図・ポーズ」を自動で振り分け移行
+    let migrated = false;
+    tags.forEach((t) => {
+      if (t.category === '構図・ポーズ') {
+        t.category = guessCategory(t.value) === 'ポーズ' ? 'ポーズ' : '構図';
+        migrated = true;
+      }
+    });
+
+    if (!res.tags || migrated) saveData();
     renderCategoryTabs();
     renderTags();
     renderPresets();
