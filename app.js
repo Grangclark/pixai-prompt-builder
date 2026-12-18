@@ -43,6 +43,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const editPresetNegative = document.getElementById('editPresetNegative');
   const saveEditPresetBtn = document.getElementById('saveEditPresetBtn');
 
+  const leftPane = document.querySelector('.left-pane');
+  const paneResizer = document.getElementById('paneResizer');
+
   // 初期データ（初回起動時のみセット）
   const DEFAULT_TAGS = [
     { id: '1', value: 'masterpiece', label: '傑作', category: '品質', fav: true },
@@ -984,8 +987,44 @@ document.addEventListener('DOMContentLoaded', () => {
     tagSearchInput.focus();
   });
 
+  // ▼ 左右ペインの幅リサイズ処理
+  let isResizing = false;
+
+  paneResizer.addEventListener('mousedown', () => {
+    isResizing = true;
+    paneResizer.classList.add('is-dragging');
+    document.body.classList.add('is-resizing');
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isResizing) return;
+    // 最小360px〜画面幅の70%までの範囲に制限
+    const minWidth = 360;
+    const maxWidth = Math.max(minWidth, Math.floor(window.innerWidth * 0.7));
+    const newWidth = Math.min(Math.max(e.clientX, minWidth), maxWidth);
+    leftPane.style.width = `${newWidth}px`;
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (!isResizing) return;
+    isResizing = false;
+    paneResizer.classList.remove('is-dragging');
+    document.body.classList.remove('is-resizing');
+    // 調整した幅を保存
+    chrome.storage.local.set({ leftPaneWidth: parseInt(leftPane.style.width, 10) });
+  });
+
+  // ダブルクリックで初期幅（500px）にリセット
+  paneResizer.addEventListener('dblclick', () => {
+    leftPane.style.width = '500px';
+    chrome.storage.local.set({ leftPaneWidth: 500 });
+  });
+
   // 初期読み込み
-  chrome.storage.local.get(['tags', 'presets'], (res) => {
+  chrome.storage.local.get(['tags', 'presets', 'leftPaneWidth'], (res) => {
+    if (res.leftPaneWidth) {
+      leftPane.style.width = `${res.leftPaneWidth}px`;
+    }
     tags = res.tags && res.tags.length > 0 ? res.tags : DEFAULT_TAGS;
     presets = res.presets || [];
 
