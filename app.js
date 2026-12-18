@@ -247,13 +247,33 @@ document.addEventListener('DOMContentLoaded', () => {
   wrapParenBtn.addEventListener('click', wrapWithParens);
   unwrapBtn.addEventListener('click', unwrapWeight);
 
-  // カテゴリタブ描画
+  // カテゴリタブ描画（件数バッジ付き）
   const renderCategoryTabs = () => {
     categoryTabs.innerHTML = '';
     CATEGORIES.forEach((cat) => {
+      // そのカテゴリに属するタグ数をカウント
+      let count = 0;
+      if (cat === 'すべて') {
+        count = tags.length;
+      } else if (cat === '★よく使う') {
+        count = tags.filter((t) => t.fav).length;
+      } else {
+        count = tags.filter((t) => t.category === cat).length;
+      }
+
       const btn = document.createElement('button');
       btn.className = `cat-tab ${currentCategory === cat ? 'active' : ''}`;
-      btn.textContent = cat;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = cat;
+
+      const countSpan = document.createElement('span');
+      countSpan.className = 'cat-count';
+      countSpan.textContent = count;
+
+      btn.appendChild(nameSpan);
+      btn.appendChild(countSpan);
+
       btn.addEventListener('click', () => {
         currentCategory = cat;
         renderCategoryTabs();
@@ -265,6 +285,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // タグボタン一覧描画
   const renderTags = () => {
+    renderCategoryTabs(); // ← この1行を追加（バッジの件数を常に最新に保つ）
+
     const keyword = tagSearchInput.value.trim().toLowerCase();
     tagGrid.innerHTML = '';
 
