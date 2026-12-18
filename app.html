@@ -176,6 +176,35 @@
   </div>
   <!-- ▲ 追加ここまで ▲ -->
 
+  <!-- ▼ 追加：プリセット編集モーダル ▼ -->
+  <div id="editPresetModal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2>プリセットを編集</h2>
+        <button id="closeEditPresetModalBtn" class="icon-btn" title="閉じる">×</button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="editPresetId">
+
+        <label class="label-row" for="editPresetName">プリセット名</label>
+        <input type="text" id="editPresetName" placeholder="例：基本クオリティ">
+
+        <label class="label-row" for="editPresetPositive">ポジティブプロンプト</label>
+        <textarea id="editPresetPositive" rows="5" placeholder="masterpiece, best quality, ..."></textarea>
+
+        <label class="label-row" for="editPresetNegative">ネガティブプロンプト（任意）</label>
+        <textarea id="editPresetNegative" rows="3" placeholder="lowres, bad anatomy, ..."></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancelEditPresetBtn" class="btn secondary" style="flex: none;">キャンセル</button>
+        <button id="saveEditPresetBtn" class="btn primary" style="flex: none;">更新する</button>
+      </div>
+    </div>
+  </div>
+  <!-- ▲ 追加ここまで ▲ -->
+
   <div id="toast" class="toast hidden"></div>
   <script src="app.js"></script>
 </body>

@@ -34,6 +34,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const clearSearchBtn = document.getElementById('clearSearchBtn');
 
+  const editPresetModal = document.getElementById('editPresetModal');
+  const closeEditPresetModalBtn = document.getElementById('closeEditPresetModalBtn');
+  const cancelEditPresetBtn = document.getElementById('cancelEditPresetBtn');
+  const editPresetId = document.getElementById('editPresetId');
+  const editPresetName = document.getElementById('editPresetName');
+  const editPresetPositive = document.getElementById('editPresetPositive');
+  const editPresetNegative = document.getElementById('editPresetNegative');
+  const saveEditPresetBtn = document.getElementById('saveEditPresetBtn');
+
   // 初期データ（初回起動時のみセット）
   const DEFAULT_TAGS = [
     { id: '1', value: 'masterpiece', label: '傑作', category: '品質', fav: true },
@@ -384,6 +393,15 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast(`プリセット「${p.name}」で上書きしました`);
       });
 
+      // 編集ボタン
+      const editBtn = document.createElement('button');
+      editBtn.className = 'icon-btn';
+      editBtn.textContent = '✎';
+      editBtn.title = 'このプリセットを編集';
+      editBtn.addEventListener('click', () => {
+        openEditPresetModal(p);
+      });
+
       const delBtn = document.createElement('button');
       delBtn.className = 'icon-btn delete';
       delBtn.textContent = '×';
@@ -397,6 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       actions.appendChild(replaceBtn);
+      actions.appendChild(editBtn);
       actions.appendChild(delBtn);
       item.appendChild(name);
       item.appendChild(actions);
@@ -790,6 +809,57 @@ document.addEventListener('DOMContentLoaded', () => {
   cancelEditBtn.addEventListener('click', closeEditModal);
   editTagModal.addEventListener('click', (e) => {
     if (e.target === editTagModal) closeEditModal();
+  });
+
+  // ▼ プリセット編集モーダルの制御
+  const openEditPresetModal = (preset) => {
+    editPresetId.value = preset.id;
+    editPresetName.value = preset.name;
+    editPresetPositive.value = preset.positive || '';
+    editPresetNegative.value = preset.negative || '';
+    editPresetModal.classList.remove('hidden');
+    editPresetName.focus();
+  };
+
+  const closeEditPresetModal = () => {
+    editPresetModal.classList.add('hidden');
+  };
+
+  saveEditPresetBtn.addEventListener('click', () => {
+    const id = editPresetId.value;
+    const newName = editPresetName.value.trim();
+    const newPositive = editPresetPositive.value.trim();
+    const newNegative = editPresetNegative.value.trim();
+
+    if (!newName || !newPositive) {
+      showToast('プリセット名とポジティブプロンプトを入力してください');
+      return;
+    }
+
+    const target = presets.find((p) => p.id === id);
+    if (!target) return;
+
+    target.name = newName;
+    target.positive = newPositive;
+    target.negative = newNegative;
+
+    saveData();
+    renderPresets();
+    closeEditPresetModal();
+    showToast(`プリセット「${newName}」を更新しました`);
+  });
+
+  // 名前欄でEnterキーを押したら更新できるようにする
+  editPresetName.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      saveEditPresetBtn.click();
+    }
+  });
+
+  closeEditPresetModalBtn.addEventListener('click', closeEditPresetModal);
+  cancelEditPresetBtn.addEventListener('click', closeEditPresetModal);
+  editPresetModal.addEventListener('click', (e) => {
+    if (e.target === editPresetModal) closeEditPresetModal();
   });
 
   // イベント：プリセット保存
