@@ -447,6 +447,20 @@ document.addEventListener('DOMContentLoaded', () => {
         renderPresets();
       });
 
+      // ▼ 追加：一番上へ移動ボタン
+      const topBtn = document.createElement('button');
+      topBtn.className = 'icon-btn';
+      topBtn.textContent = '⤒';
+      topBtn.title = '一番上へ移動';
+      topBtn.disabled = !!keyword || originalIndex === 0;
+      topBtn.addEventListener('click', () => {
+        if (originalIndex <= 0) return;
+        const [moved] = presets.splice(originalIndex, 1);
+        presets.unshift(moved);
+        saveData();
+        renderPresets();
+      });
+
       // 上へ移動ボタン（検索中は誤操作防止のため無効化）
       const upBtn = document.createElement('button');
       upBtn.className = 'icon-btn';
@@ -513,6 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       actions.appendChild(favBtn);
+      actions.appendChild(topBtn);
       actions.appendChild(upBtn);
       actions.appendChild(downBtn);
       actions.appendChild(replaceBtn);
