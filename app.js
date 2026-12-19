@@ -46,6 +46,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const leftPane = document.querySelector('.left-pane');
   const paneResizer = document.getElementById('paneResizer');
 
+  const presetSearchInput = document.getElementById('presetSearchInput');
+  const clearPresetSearchBtn = document.getElementById('clearPresetSearchBtn');
+
   // 初期データ（初回起動時のみセット）
   const DEFAULT_TAGS = [
     { id: '1', value: 'masterpiece', label: '傑作', category: '品質', fav: true },
@@ -378,21 +381,44 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
-  // プリセット一覧描画
+  // プリセット一覧描画（検索・★ピン留め対応）
   const renderPresets = () => {
     presetList.innerHTML = '';
-    if (presets.length === 0) {
+    const keyword = presetSearchInput.value.trim().toLowerCase();
+
+    // 検索キーワードで絞り込み（名前・ポジティブ・ネガティブを対象）
+    const filtered = presets.filter((p) => {
+      if (!keyword) return true;
+      return (
+        (p.name && p.name.toLowerCase().includes(keyword)) ||
+        (p.positive && p.positive.toLowerCase().includes(keyword)) ||
+        (p.negative && p.negative.toLowerCase().includes(keyword))
+      );
+    });
+
+    if (filtered.length === 0) {
       const empty = document.createElement('div');
-      empty.style.color = '#787c99';
       empty.style.fontSize = '12px';
-      empty.textContent = 'よく使うプロンプトの組み合わせを保存できます';
+      empty.style.color = '#787c99';
+      empty.style.padding = '8px 4px';
+      empty.textContent = keyword
+        ? '一致するプリセットがありません'
+        : '保存済みプリセットはありません';
       presetList.appendChild(empty);
       return;
     }
 
-    presets.forEach((p, index) => {
+    // ★ピン留めを上にまとめる（元の配列の並び順は維持）
+    const pinned = filtered.filter((p) => p.fav);
+    const others = filtered.filter((p) => !p.fav);
+    const sorted = [...pinned, ...others];
+
+    sorted.forEach((p) => {
+      // 元の presets 配列の中でのインデックスを取得（↑↓の並び替え用）
+      const originalIndex = presets.findIndex((x) => x.id === p.id);
+
       const item = document.createElement('div');
-      item.className = 'preset-item';
+      item.className = `preset-item ${p.fav ? 'is-pinned' : ''}`;
 
       const name = document.createElement('div');
       name.className = 'preset-name';
@@ -410,28 +436,45 @@ document.addEventListener('DOMContentLoaded', () => {
       const actions = document.createElement('div');
       actions.className = 'preset-actions';
 
-      // ▼ 追加：上へ移動ボタン
-      const upBtn = document.createElement('button');
-      upBtn.className = 'icon-btn';
-      upBtn.textContent = '↑';
-      upBtn.title = 'ひとつ上へ移動';
-      upBtn.disabled = index === 0;
-      upBtn.addEventListener('click', () => {
-        if (index === 0) return;
-        [presets[index - 1], presets[index]] = [presets[index], presets[index - 1]];
+      // ★ピン留めボタン
+      const favBtn = document.createElement('button');
+      favBtn.className = `icon-btn fav ${p.fav ? 'is-fav' : ''}`;
+      favBtn.textContent = p.fav ? '★' : '☆';
+      favBtn.title = p.fav ? 'ピン留めを解除' : '上部にピン留め';
+      favBtn.addEventListener('click', () => {
+        p.fav = !p.fav;
         saveData();
         renderPresets();
       });
 
-      // ▼ 追加：下へ移動ボタン
+      // 上へ移動ボタン（検索中は誤操作防止のため無効化）
+      const upBtn = document.createElement('button');
+      upBtn.className = 'icon-btn';
+      upBtn.textContent = '↑';
+      upBtn.title = 'ひとつ上へ移動';
+      upBtn.disabled = !!keyword || originalIndex === 0;
+      upBtn.addEventListener('click', () => {
+        if (originalIndex <= 0) return;
+        [presets[originalIndex - 1], presets[originalIndex]] = [
+          presets[originalIndex],
+          presets[originalIndex - 1]
+        ];
+        saveData();
+        renderPresets();
+      });
+
+      // 下へ移動ボタン（検索中は誤操作防止のため無効化）
       const downBtn = document.createElement('button');
       downBtn.className = 'icon-btn';
       downBtn.textContent = '↓';
       downBtn.title = 'ひとつ下へ移動';
-      downBtn.disabled = index === presets.length - 1;
+      downBtn.disabled = !!keyword || originalIndex === presets.length - 1;
       downBtn.addEventListener('click', () => {
-        if (index === presets.length - 1) return;
-        [presets[index + 1], presets[index]] = [presets[index], presets[index + 1]];
+        if (originalIndex < 0 || originalIndex >= presets.length - 1) return;
+        [presets[originalIndex + 1], presets[originalIndex]] = [
+          presets[originalIndex],
+          presets[originalIndex + 1]
+        ];
         saveData();
         renderPresets();
       });
@@ -469,6 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
+      actions.appendChild(favBtn);
       actions.appendChild(upBtn);
       actions.appendChild(downBtn);
       actions.appendChild(replaceBtn);
@@ -985,6 +1029,20 @@ document.addEventListener('DOMContentLoaded', () => {
     clearSearchBtn.classList.add('hidden');
     renderTags();
     tagSearchInput.focus();
+  });
+
+  // プリセット検索入力時に×ボタンの表示・非表示を切り替えつつ絞り込み
+  presetSearchInput.addEventListener('input', () => {
+    clearPresetSearchBtn.classList.toggle('hidden', presetSearchInput.value.length === 0);
+    renderPresets();
+  });
+
+  // ×ボタンでプリセット検索文字をクリア
+  clearPresetSearchBtn.addEventListener('click', () => {
+    presetSearchInput.value = '';
+    clearPresetSearchBtn.classList.add('hidden');
+    renderPresets();
+    presetSearchInput.focus();
   });
 
   // ▼ 左右ペインの幅リサイズ処理

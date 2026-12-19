@@ -60,6 +60,14 @@
           <input type="text" id="presetNameInput" placeholder="プリセット名（例：基本クオリティ）">
           <button id="savePresetBtn" class="btn primary">現在の内容を保存</button>
         </div>
+
+        <!-- ▼ 追加：プリセット検索バー ▼ -->
+        <div class="search-box preset-search-box">
+          <input type="text" id="presetSearchInput" placeholder="プリセットを検索（名前・タグ）...">
+          <button id="clearPresetSearchBtn" class="clear-search-btn hidden" title="検索をクリア">×</button>
+        </div>
+        <!-- ▲ 追加ここまで ▲ -->
+
         <div id="presetList" class="preset-list"></div>
       </section>
     </aside>

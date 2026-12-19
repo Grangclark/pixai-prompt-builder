@@ -599,3 +599,25 @@ body.is-resizing {
   cursor: col-resize;
   user-select: none;
 }
+
+/* プリセット検索バー */
+.preset-search-box {
+  display: flex;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.preset-search-box #presetSearchInput {
+  width: 100%;
+  padding-right: 28px;
+}
+
+/* プリセットの★ピン留め状態 */
+.icon-btn.fav.is-fav {
+  color: #e0af68;
+}
+
+.preset-item.is-pinned {
+  border-color: #414868;
+  background-color: #292e42;
+}
