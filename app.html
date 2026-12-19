@@ -14,6 +14,8 @@
         <h1>PixAI Prompt Builder</h1>
         <!-- ▼ 追加：バックアップ操作ボタン ▼ -->
         <div class="backup-actions">
+          <!-- ▼ 追加：diff.html を別タブで開くボタン ▼ -->
+          <a href="diff.html" target="_blank" class="btn-chip" style="text-decoration: none;" title="2つのプロンプトを比較">⚖️ 比較(Diff)</a>
           <button id="exportBtn" class="btn-chip" title="タグとプリセットをJSONで保存">↓ バックアップ</button>
           <button id="importBtn" class="btn-chip" title="JSONファイルから復元">↑ 復元</button>
           <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
