@@ -212,11 +212,19 @@
         <label class="label-row" for="editPresetName">プリセット名</label>
         <input type="text" id="editPresetName" placeholder="例：基本クオリティ">
 
-        <label class="label-row" for="editPresetPositive">ポジティブプロンプト</label>
+        <!-- ▼ 変更：ラベルの右端にクリアボタンを配置 ▼ -->
+        <div class="label-row" style="display: flex; justify-content: space-between; align-items: center;">
+          <label for="editPresetPositive">ポジティブプロンプト</label>
+          <button type="button" id="clearEditPresetPositiveBtn" class="btn-chip" title="ポジティブプロンプトをクリア">クリア</button>
+        </div>
         <textarea id="editPresetPositive" rows="5" placeholder="masterpiece, best quality, ..."></textarea>
 
-        <label class="label-row" for="editPresetNegative">ネガティブプロンプト（任意）</label>
+        <div class="label-row" style="display: flex; justify-content: space-between; align-items: center;">
+          <label for="editPresetNegative">ネガティブプロンプト（任意）</label>
+          <button type="button" id="clearEditPresetNegativeBtn" class="btn-chip" title="ネガティブプロンプトをクリア">クリア</button>
+        </div>
         <textarea id="editPresetNegative" rows="3" placeholder="lowres, bad anatomy, ..."></textarea>
+        <!-- ▲ 変更ここまで ▲ -->
       </div>
 
       <div class="modal-footer">

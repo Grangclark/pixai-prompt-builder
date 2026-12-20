@@ -49,6 +49,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const presetSearchInput = document.getElementById('presetSearchInput');
   const clearPresetSearchBtn = document.getElementById('clearPresetSearchBtn');
 
+  const clearEditPresetPositiveBtn = document.getElementById('clearEditPresetPositiveBtn');
+  const clearEditPresetNegativeBtn = document.getElementById('clearEditPresetNegativeBtn');
+
   // 初期データ（初回起動時のみセット）
   const DEFAULT_TAGS = [
     { id: '1', value: 'masterpiece', label: '傑作', category: '品質', fav: true },
@@ -990,6 +993,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   closeEditPresetModalBtn.addEventListener('click', closeEditPresetModal);
   cancelEditPresetBtn.addEventListener('click', closeEditPresetModal);
+
+  // ▼ プリセット編集モーダル内のクリアボタン
+  clearEditPresetPositiveBtn.addEventListener('click', () => {
+    editPresetPositive.value = '';
+    editPresetPositive.focus();
+  });
+
+  clearEditPresetNegativeBtn.addEventListener('click', () => {
+    editPresetNegative.value = '';
+    editPresetNegative.focus();
+  });
+
   editPresetModal.addEventListener('click', (e) => {
     if (e.target === editPresetModal) closeEditPresetModal();
   });
